@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lời Mời</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* ─── SCENE 1: LANDING ─── */
+        #scene-landing {
+            position: fixed;
+            inset: 0;
+            background-image: url('assets/background1.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: opacity 700ms ease;
+        }
+
+        #scene-landing.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .start-btn {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 0.18em;
+            color: #fff;
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, 0.65);
+            padding: 14px 48px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 28px rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            background: rgba(255, 255, 255, 0.08);
+            transition:
+                transform 300ms ease,
+                background 300ms ease,
+                border-color 300ms ease,
+                box-shadow 300ms ease;
+            outline: none;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 6px 36px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-btn:active {
+            transform: scale(1.01);
+        }
+
+        /* ─── SCENE 2: VIDEO ─── */
+        #scene-video {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 400ms ease;
+        }
+
+        #scene-video.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #invitation-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* ─── FLASH OVERLAY ─── */
+        #flash-overlay {
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ─── SCENE 3: INVITATION ─── */
+        #scene-invitation {
+            position: fixed;
+            inset: 0;
+            background-image: url('assets/background2.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 8;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 800ms ease;
+        }
+
+        #scene-invitation.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ─── MODAL CARD ─── */
+        #modal-card {
+            background: linear-gradient(160deg, #fff5f7 0%, #ffeef2 60%, #fff0f4 100%);
+            border-radius: 4px;
+            border: 1px solid rgba(210, 120, 140, 0.32);
+            box-shadow:
+                0 24px 80px rgba(180, 60, 90, 0.18),
+                0 4px 20px rgba(0, 0, 0, 0.10),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+            max-width: 580px;
+            width: 88%;
+            padding: 48px 56px 52px;
+            opacity: 0;
+            transform: scale(0.92) translateY(12px);
+            transition:
+                opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Corner rose watermark — top left */
+        #modal-card::after {
+            content: '✿';
+            position: absolute;
+            top: -6px;
+            left: 12px;
+            font-size: 4.5rem;
+            color: rgba(220, 100, 130, 0.07);
+            line-height: 1;
+            pointer-events: none;
+            transform: rotate(-18deg);
+        }
+
+        /* Inner decorative border */
+        #modal-card::before {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border: 1px solid rgba(210, 120, 140, 0.18);
+            border-radius: 2px;
+            pointer-events: none;
+        }
+
+        #modal-card.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* ─── CARD HEADER ─── */
+        .card-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        /* Date badge */
+        .card-date {
+            display: inline-block;
+            font-family: 'Cormorant', 'Playfair Display', Georgia, serif;
+            font-size: clamp(0.6rem, 1.3vw, 0.68rem);
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            color: rgba(190, 90, 110, 0.9);
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .card-ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .card-ornament-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(200, 100, 125, 0.45), transparent);
+            max-width: 80px;
+        }
+
+        /* Heart ornament */
+        .card-heart {
+            color: rgba(200, 80, 110, 0.65);
+            font-size: 0.75rem;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .card-title {
+            font-family: 'Cormorant', 'Playfair Display', Georgia, serif;
+            font-size: clamp(0.65rem, 1.4vw, 0.72rem);
+            font-weight: 400;
+            letter-spacing: 0.32em;
+            color: rgba(180, 80, 105, 0.88);
+            text-transform: uppercase;
+        }
+
+        /* ─── TYPEWRITER TEXT ─── */
+        #invitation-text {
+            font-family: 'Cormorant', 'Playfair Display', Georgia, serif;
+            font-size: clamp(1.06rem, 2.4vw, 1.28rem);
+            font-style: italic;
+            font-weight: 300;
+            color: #5a2d3a;
+            line-height: 2.15;
+            text-align: center;
+            white-space: pre-wrap;
+            min-height: 10em;
+        }
+
+        /* Card footer */
+        .card-footer {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        /* Signature */
+        .card-signature {
+            text-align: right;
+            margin-top: 22px;
+            padding-right: 4px;
+        }
+
+        .card-signature-name {
+            font-family: 'Cormorant', 'Playfair Display', Georgia, serif;
+            font-size: clamp(0.82rem, 1.8vw, 0.96rem);
+            font-style: italic;
+            font-weight: 400;
+            color: rgba(170, 70, 95, 0.85);
+            letter-spacing: 0.04em;
+        }
+
+        .card-signature-name::before {
+            content: '— ';
+            opacity: 0.6;
+        }
+
+        /* Blinking cursor */
+        #cursor {
+            display: inline-block;
+            width: 1px;
+            height: 1em;
+            background: rgba(100, 70, 30, 0.7);
+            vertical-align: text-bottom;
+            margin-left: 2px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SCENE 1: LANDING -->
+    <div id="scene-landing">
+        <button class="start-btn" id="start-btn">Bắt đầu</button>
+    </div>
+
+    <!-- SCENE 2: VIDEO -->
+    <div id="scene-video">
+        <video id="invitation-video" src="assets/tulip.mp4" playsinline preload="auto"></video>
+    </div>
+
+    <!-- FLASH OVERLAY -->
+    <div id="flash-overlay"></div>
+
+    <!-- SCENE 3: INVITATION -->
+    <div id="scene-invitation">
+        <div id="modal-card">
+            <div class="card-header">
+                <div class="card-ornament">
+                    <div class="card-ornament-line"></div>
+                    <span class="card-heart">♥</span>
+                    <div class="card-ornament-line"></div>
+                </div>
+                <div class="card-date">Ngày 8 tháng 3 · 2026</div>
+                <div class="card-title">Trân trọng kính mời</div>
+                <div class="card-ornament" style="margin-top:14px;margin-bottom:0">
+                    <div class="card-ornament-line"></div>
+                    <span class="card-heart">♥</span>
+                    <div class="card-ornament-line"></div>
+                </div>
+            </div>
+            <p id="invitation-text"></p>
+            <div class="card-footer">
+                <div class="card-ornament" style="margin-bottom:0">
+                    <div class="card-ornament-line"></div>
+                    <span class="card-heart">♥</span>
+                    <div class="card-ornament-line"></div>
+                </div>
+            </div>
+            <div class="card-signature">
+                <span class="card-signature-name">Nhóm Nam BK10</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── Elements ──
+        const sceneLanding = document.getElementById('scene-landing');
+        const sceneVideo = document.getElementById('scene-video');
+        const sceneInvitation = document.getElementById('scene-invitation');
+        const flashOverlay = document.getElementById('flash-overlay');
+        const video = document.getElementById('invitation-video');
+        const startBtn = document.getElementById('start-btn');
+        const modalCard = document.getElementById('modal-card');
+        const invitationText = document.getElementById('invitation-text');
+        const cardRule = document.getElementById('card-rule');
+
+        // ── The invitation message ──
+        const MESSAGE =
+            `Thân mời bạn đến tham dự
+buổi tiệc nhỏ
+Những món quà nhỏ cho một kỉ niệm lớn
+Hãy cùng nhau tạo nên
+một ngày đáng nhớ
+Hãy đến tham dự vào 19h30 ngày 7/3/2026 nhé!`;
+
+        // ── Fullscreen: gọi trực tiếp ngay trong gesture, không có options phụ ──
+        function goFullscreen() {
+            const el = document.documentElement;
+            if (el.requestFullscreen) el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+            else if (el.msRequestFullscreen) el.msRequestFullscreen();
+        }
+
+        // ── SCENE 1 → 2: Start button click ──
+        startBtn.addEventListener('click', () => {
+            // Fullscreen PHẢI là lệnh đầu tiên — trình duyệt chỉ cho phép trong gesture
+            goFullscreen();
+
+            startBtn.disabled = true;
+
+            // Fade out landing
+            sceneLanding.classList.add('fade-out');
+
+            // Show video scene after fade duration
+            setTimeout(() => {
+                sceneLanding.style.display = 'none';
+                sceneVideo.classList.add('active');
+                video.play().catch(() => { });
+            }, 700);
+        });
+
+        // ── SCENE 2 → 3: Video ended ──
+        video.addEventListener('ended', () => {
+            triggerFlash();
+        });
+
+        // ── Flash transition ──
+        function triggerFlash() {
+            // Phase A: fade in white overlay (0 → 1)
+            flashOverlay.style.transition = 'opacity 350ms ease';
+            flashOverlay.style.opacity = '1';
+
+            setTimeout(() => {
+                // Swap background / show invitation scene
+                sceneVideo.classList.remove('active');
+                sceneInvitation.classList.add('active');
+
+                // Phase B: fade out white overlay (1 → 0)
+                flashOverlay.style.transition = 'opacity 350ms ease';
+                flashOverlay.style.opacity = '0';
+
+                // After background is visible, show modal
+                setTimeout(() => {
+                    showModal();
+                }, 800);
+            }, 350);
+        }
+
+        // ── Show modal card ──
+        function showModal() {
+            modalCard.classList.add('visible');
+
+            // After modal animate in, start typewriter
+            setTimeout(() => {
+                startTypewriter();
+            }, 720);
+        }
+
+        // ── Typewriter effect ──
+        function startTypewriter() {
+            // Create cursor element
+            const cursor = document.createElement('span');
+            cursor.id = 'cursor';
+            invitationText.appendChild(cursor);
+
+            // Initialize typing audio
+            const typingAudio = new Audio('assets/typing.mp3');
+            typingAudio.loop = true;
+            typingAudio.volume = 0.6;
+
+            // Start playing audio
+            typingAudio.play().catch(() => { });
+
+            let index = 0;
+
+            function typeNext() {
+                if (index < MESSAGE.length) {
+                    // Insert char before the cursor
+                    const charNode = document.createTextNode(MESSAGE[index]);
+                    invitationText.insertBefore(charNode, cursor);
+                    index++;
+                    setTimeout(typeNext, 85);
+                } else {
+                    // Done: stop audio
+                    typingAudio.pause();
+                    typingAudio.currentTime = 0;
+
+                    // Remove cursor after a short pause
+                    setTimeout(() => {
+                        cursor.style.animation = 'none';
+                        cursor.style.opacity = '0';
+                    }, 2000);
+                }
+            }
+
+            typeNext();
+        }
+    </script>
+</body>
+
+</html>
